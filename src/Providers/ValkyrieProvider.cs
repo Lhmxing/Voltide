@@ -19,7 +19,8 @@
 //   buf[6] = n[5] isCanSend
 //   buf[7] = n[6] 设备类型：1 键盘 / 2 鼠标 / 3 两者
 //   buf[9] = n[8] isRFBoot
-// 协议没有充电位，ChargingKnown 保持 false。
+// 协议没有充电位。为避免在线卡片长期显示「充电状态未知」，这里按常规状态
+// 展示（Charging=false，ChargingKnown 保持默认 true）。
 // 接收器始终应答 F7；外设休眠时在线位为 1，仍带最后一次电量。
 //
 // 实机验证（2026-12-18，两个 2.4G 接收器）：
@@ -110,7 +111,6 @@ namespace Voltide.Providers
             DeviceReading r = new DeviceReading();
             r.UpdatedAt = DateTime.Now;
             r.Level = BatteryLevel.Unknown;
-            r.ChargingKnown = false;
 
             if (device == null || device.VendorId != VendorId || string.IsNullOrEmpty(device.HidPath))
             {
@@ -290,7 +290,6 @@ namespace Voltide.Providers
             reading.Raw = _last.Raw;
             // Charging 不复制：界面先看 Charging，旧值会盖住「设备休眠中」。
             reading.Charging = false;
-            reading.ChargingKnown = false;
         }
 
         private static string ToHex(byte[] report)
